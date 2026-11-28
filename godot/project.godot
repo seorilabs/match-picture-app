@@ -23,11 +23,11 @@ config/name_localized={
 }
 config/description="상단 카드와 하단 카드에 함께 들어 있는 심볼 하나를 찾는 도블 방식 타임어택"
 config/version="2.0.0"
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://studio_startup.tscn"
 config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "GL Compatibility")
-boot_splash/bg_color=Color(0.270588, 0.580392, 0.709804, 1)
-boot_splash/image="res://assets/branding/seori-labs-boot-splash-1024.png"
+boot_splash/bg_color=Color(0.00784314, 0.0431373, 0.0862745, 1)
+boot_splash/show_image=false
 config/icon="res://assets/icons/launcher/icon-1024.png"
 
 [autoload]
@@ -66,4 +66,4 @@ locale/fallback="ko"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
-environment/defaults/default_clear_color=Color(0.270588, 0.580392, 0.709804, 1)
+environment/defaults/default_clear_color=Color(0.00784314, 0.0431373, 0.0862745, 1)
