@@ -180,6 +180,8 @@ func _apply_safe_area() -> void:
 ## 원본 Update() 의 뒤로가기 우선순위를 그대로 옮겼다. 설정은 나중에 생긴 화면이라
 ## 가장 위에 둔다. project.godot 의 quit_on_go_back 을 꺼 둬야 여기로 들어온다.
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and has_node("StudioLayer/StudioSplash"):
+		return
 	if what != NOTIFICATION_WM_GO_BACK_REQUEST:
 		return
 	go_back()
