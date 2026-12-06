@@ -9,11 +9,14 @@ signal closed()
 signal privacy_pressed()
 signal analytics_pressed()
 
+const PRIVACY_POLICY_URL := "https://www.seorilabs.com%s/apps/match-picture/privacy/"
 const LANGUAGE_KEYS := {"auto": "LANG_AUTO", "ko": "LANG_KO", "en": "LANG_EN"}
 
 var _language_buttons: Dictionary = {}
 var _sound_button: Button
 var _analytics_button: Button
+var _analytics_purpose: Label
+var _policy_link: LinkButton
 var _privacy_button: Button
 var _privacy_error: Label
 
@@ -61,7 +64,11 @@ func _init() -> void:
 	_sound_button.pressed.connect(_on_sound_pressed)
 	column.add_child(_sound_button)
 
-	_analytics_button = MpUiKit.make_button("SETTINGS_ANALYTICS_ON", MpUiKit.PANEL_BORDER)
+	_analytics_purpose = MpUiKit.make_word_label("SETTINGS_ANALYTICS_PURPOSE", MpUiKit.FONT_HUD_SUB)
+	_analytics_purpose.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_analytics_purpose.visible = false
+	column.add_child(_analytics_purpose)
+	_analytics_button = MpUiKit.make_button("SETTINGS_ANALYTICS_ENABLE", MpUiKit.PANEL_BORDER)
 	_analytics_button.add_theme_color_override("font_color", MpUiKit.TEXT_LIGHT)
 	_analytics_button.visible = false
 	_analytics_button.pressed.connect(func() -> void: analytics_pressed.emit())
@@ -76,6 +83,15 @@ func _init() -> void:
 	_privacy_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_privacy_error.visible = false
 	column.add_child(_privacy_error)
+
+	_policy_link = LinkButton.new()
+	_policy_link.text = "SETTINGS_PRIVACY_POLICY"
+	_policy_link.custom_minimum_size.y = 48.0
+	_policy_link.add_theme_font_size_override("font_size", MpUiKit.FONT_HUD_SUB)
+	for key in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		_policy_link.add_theme_color_override(key, MpUiKit.TEXT_DARK)
+	_policy_link.visible = false
+	column.add_child(_policy_link)
 
 	var close := MpUiKit.make_button("SETTINGS_CLOSE")
 	close.pressed.connect(_on_close)
@@ -108,6 +124,7 @@ func _refresh() -> void:
 			"font_color", MpUiKit.BUTTON_TEXT if active else MpUiKit.TEXT_LIGHT
 		)
 	_sound_button.text = "SETTINGS_SOUND_OFF" if Audio.is_muted() else "SETTINGS_SOUND_ON"
+	_policy_link.uri = PRIVACY_POLICY_URL % ("" if Locale.current_locale() == "ko" else "/en")
 
 
 func _on_language_pressed(language: String) -> void:
@@ -125,8 +142,13 @@ func _on_close() -> void:
 
 
 func configure_analytics(available: bool, enabled: bool) -> void:
+	_analytics_purpose.visible = available
 	_analytics_button.visible = available
-	_analytics_button.text = "SETTINGS_ANALYTICS_ON" if enabled else "SETTINGS_ANALYTICS_OFF"
+	_analytics_button.text = "SETTINGS_ANALYTICS_DISABLE" if enabled else "SETTINGS_ANALYTICS_ENABLE"
+
+
+func show_privacy_policy_link(available: bool) -> void:
+	_policy_link.visible = available
 
 
 func configure_privacy_options(required: bool, busy: bool = false, opening: bool = false) -> void:

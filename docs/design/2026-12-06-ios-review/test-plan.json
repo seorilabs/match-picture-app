@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "level": "L3",
+  "baseline": "v1.1.8",
+  "changedFeatures": [
+    "title",
+    "analytics",
+    "language-and-sound-settings"
+  ],
+  "environments": [
+    "dev"
+  ],
+  "redesign": false,
+  "foundationRerun": false,
+  "floorOverrides": [
+    {
+      "rule": "platform",
+      "featureId": "interstitial-and-privacy",
+      "reason": "공통 export 및 App Store workflow가 하한을 올린다. v1.1.8부터 AdMob, UMP, ATT 소스와 설정은 동일하다. Godot 광고 흐름 회귀와 서명된 아카이브의 기존 SDK·ATT 설정을 확인한다. 실제 광고와 추적 허용 호출, 실기기 통신은 검수하지 않는다."
+    },
+    {
+      "rule": "platform",
+      "featureId": "native-leaderboards",
+      "reason": "공통 export 및 App Store workflow가 하한을 올린다. v1.1.8부터 Game Center 구현·플러그인·설정은 동일하다. Godot 순위표 흐름 회귀와 서명 타깃 권한을 확인한다. 실제 Game Center 계정과 네트워크는 검수하지 않는다."
+    }
+  ],
+  "release": {
+    "markets": [
+      "app-store"
+    ],
+    "until": "review-submitted"
+  },
+  "platformValidation": [
+    {
+      "featureId": "analytics",
+      "target": "app-store",
+      "kind": "native-development",
+      "reason": "실제 iOS Simulator의 Firebase SDK에서 동의 전 비활성, 동의 후 기존 스트림 수신, 철회 및 재실행을 검증한다.",
+      "checks": [
+        "sdk-completion",
+        "server-delivery"
+      ],
+      "configurationFingerprint": "6ed8b71302d02445cced4d2c6f5ea07f12d68fdac3a8732a38eb51173201dc3e"
+    }
+  ]
+}

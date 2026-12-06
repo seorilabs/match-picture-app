@@ -92,6 +92,23 @@ func _ready() -> void:
 	add_child(_viewport)
 
 	await _launch()
+	_check("analytics", not _analytics.collection_enabled and _analytics.names.is_empty(), "기본값은 사용 통계를 끄고 실행 이벤트를 보내지 않는다")
+	_check("analytics", Save.set_value("analytics_enabled", true), "TestFlight의 과거 설정을 재현한다")
+	_app.queue_free()
+	await get_tree().process_frame
+	Save.use_storage(MpFileStorage.new(_save_path))
+	await _launch()
+	_check("analytics", not _analytics.collection_enabled and _analytics.names.is_empty(), "과거 설정을 동의로 간주하지 않는다")
+	var title := _app.get("_title") as Control
+	var settings := _app.get("_settings") as Control
+	await _tap_button(title, "SETTINGS_TITLE")
+	_check("analytics", _find_button(settings, "SETTINGS_ANALYTICS_ENABLE") != null, "설정에서 사용 통계를 직접 켤 수 있다")
+	var policy := settings.get("_policy_link") as LinkButton
+	_check("language-and-sound-settings", policy != null and policy.visible and policy.uri.ends_with("/apps/match-picture/privacy/"), "설정에서 앱 개인정보 처리방침을 열 수 있다")
+	await _tap_button(settings, "SETTINGS_ANALYTICS_ENABLE")
+	_check("analytics", _analytics.collection_enabled and Save.get_value("analytics_consent", false) == true
+		and _analytics.names.is_empty(), "동의 시점을 저장하고 이전 이벤트는 보내지 않는다")
+	await _tap_button(settings, "SETTINGS_CLOSE")
 	await _play_first_game()
 	await _relaunch()
 	await _settings_and_exit()
@@ -170,11 +187,11 @@ func _play_first_game() -> void:
 	_check("timing-and-splits", game.elapsed_seconds() > 0.0 and game.splits().size() == MpRules.TOTAL_CARDS - 1, "경과 시간과 구간 기록")
 	_check("record-persistence", int(Save.get_value(MpBestRecord.CLEAR_COUNT_KEY, 0)) == 1
 		and MpBestRecord.has_record(float(Save.get_value(MpBestRecord.BEST_KEY, 0.0))), "한 판 기록을 파일에 저장한다")
-	_check("analytics", _analytics.names.slice(0, 5) == [
-		MpAnalyticsEvents.GAME_OPEN, MpAnalyticsEvents.TUTORIAL_BEGIN,
+	_check("analytics", _analytics.names.slice(0, 4) == [
+		MpAnalyticsEvents.TUTORIAL_BEGIN,
 		MpAnalyticsEvents.TUTORIAL_COMPLETE, MpAnalyticsEvents.LEVEL_START,
 		MpAnalyticsEvents.LEVEL_END,
-	], "실행·안내·첫 판 시작·완료 이벤트가 순서대로 온다")
+	], "동의 이후 안내·첫 판 시작·완료 이벤트가 순서대로 온다")
 
 	await _tap_button(result, "RESULT_LEADERBOARD")
 	_check("native-leaderboards", _leaderboard.scores == 1 and _leaderboard.opens == 1 and result.visible, "순위표 열기 실패 뒤 결과가 보인다")
@@ -217,8 +234,9 @@ func _settings_and_exit() -> void:
 	var before := Audio.is_muted()
 	await _tap(sound)
 	_check("language-and-sound-settings", Audio.is_muted() != before, "소리 설정을 변경한다")
-	await _tap_button(settings, "SETTINGS_ANALYTICS_ON")
-	_check("analytics", not bool(Save.get_value("analytics_enabled", true)), "수집 끄기를 저장한다")
+	_check("analytics", _analytics.names.count(MpAnalyticsEvents.GAME_OPEN) == 1, "동의한 상태로 다시 열면 실행 이벤트를 보낸다")
+	await _tap_button(settings, "SETTINGS_ANALYTICS_DISABLE")
+	_check("analytics", Save.get_value("analytics_consent", true) == false, "철회를 저장한다")
 	var event_count := _analytics.names.size()
 	await _tap_button(settings, "SETTINGS_CLOSE")
 	await _tap_button(title, "TITLE_START")
