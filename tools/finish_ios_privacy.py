@@ -8,6 +8,8 @@ from pathlib import Path
 import re
 import subprocess
 
+import ios_firebase_analytics
+
 STRINGS = {
     "ko": "광고 효과를 측정하기 위해 다른 회사의 앱과 웹사이트에서의 활동과 연결할 수 있도록 허용을 요청합니다.",
     "en": "Allow linking your activity across other companies' apps and websites to measure advertising effectiveness.",
@@ -55,8 +57,8 @@ def validate_tracking_information(manifest, location):
     if type(tracking) is not bool:
         raise RuntimeError(f"추적 선언은 Boolean이어야 한다: {location}")
     if not tracking:
-        if domains_present:
-            raise RuntimeError(f"비추적 선언에는 추적 도메인 키를 넣지 않는다: {location}")
+        if domains_present and manifest["NSPrivacyTrackingDomains"] != []:
+            raise RuntimeError(f"비추적 선언에 추적 도메인이 있다: {location}")
         return
     domains = manifest.get("NSPrivacyTrackingDomains")
     if not isinstance(domains, list) or not domains:
@@ -125,6 +127,7 @@ def main():
             original = re.sub(r'NSUserTrackingUsageDescription\s*=\s*"(?:[^"\\]|\\.)*"\s*;', "", original)
             path.write_text(original.rstrip() + f'\n{KEY} = "{text}";\n')
             check_strings(path, locale)
+        ios_firebase_analytics.connect_project(args.project)
         print("[ios-privacy] export bridge/framework/ko·en 목적 문구 확인")
     else:
         apps = list((args.archive / "Products/Applications").glob("*.app"))
@@ -142,10 +145,11 @@ def main():
             raise RuntimeError("signed 앱의 ATT framework 연결 누락")
         # release의 stripped symbol 여부에 의존하지 않고 등록 singleton/method 문자열을 검사한다.
         data = binary.read_bytes()
+        ios_firebase_analytics.check_app(app, info, data)
         for name in (b"MatchAdPrivacy", b"tracking_status", b"request_tracking_authorization", b"can_request_ads", b"authorization_finished"):
             if name not in data:
                 raise RuntimeError(f"signed 앱의 native bridge 누락: {name.decode()}")
-        expected = json.loads((Path(__file__).resolve().parents[1] / "app-store/releases/1.1.7/sdk-privacy-manifests.json").read_text())
+        expected = json.loads((Path(__file__).resolve().parents[1] / "app-store/releases/1.1.9/sdk-privacy-manifests.json").read_text())
         count = check_manifests(app, expected)
         print(f"[ios-privacy] signed 앱 bridge/ATT/ko·en/SDK manifest {count}개 확인")
         evidence = [{"path": str(path.relative_to(app)),

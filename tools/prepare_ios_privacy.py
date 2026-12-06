@@ -57,11 +57,11 @@ def extract(archive, dest):
                     target.write_bytes(payload)
 
 
-def engine_flags(source, scons, target):
+def engine_flags(source, scons, target, simulator=False, arch="arm64"):
     # Object의 mutex·debug 필드 배치는 엔진의 컴파일 정의와 같아야 한다.
     # compilation DB만 생성하며 엔진·제품 전체를 빌드하지 않는다.
-    run(scons, "platform=ios", f"target=template_{target}", "arch=arm64",
-        "compiledb=yes", "compiledb_gen_only=yes", cwd=source)
+    run(scons, "platform=ios", f"target=template_{target}", f"arch={arch}",
+        f"simulator={'yes' if simulator else 'no'}", "compiledb=yes", "compiledb_gen_only=yes", cwd=source)
     database = json.loads((source / "compile_commands.json").read_text())
     entries = [entry for entry in database if Path(entry["file"]).as_posix().endswith("core/object/object.cpp")]
     if len(entries) != 1:
@@ -79,6 +79,15 @@ def engine_flags(source, scons, target):
     if "-DTHREADS_ENABLED" not in flags or ("-DDEBUG_ENABLED" in flags) != (target == "debug"):
         raise RuntimeError("공식 template의 thread/debug 객체 배치 옵션이 다르다")
     return flags
+
+
+def compile_archive(source, sdk, target_triple, flags, bridge, output, frameworks=()):
+    obj = output.with_suffix(".o")
+    run("xcrun", "--sdk", sdk, "clang++", "-c", "-std=c++17", "-target", target_triple,
+        "-fobjc-arc", "-fmodules", "-fcxx-modules", *flags,
+        "-I", source, "-I", source / "platform/ios", "-I", source / "platform/apple_embedded",
+        *frameworks, "-O2", bridge, "-o", obj)
+    run("xcrun", "--sdk", sdk, "libtool", "-static", "-o", output, obj)
 
 
 def main():
@@ -108,19 +117,34 @@ def main():
             run(venv / "bin/pip", "install", "SCons==4.10.1")
         scons = str(venv / "bin/scons")
     run(scons, "platform=ios", "target=template_release", "arch=arm64", "core/object/gdvirtual.gen.h", "core/extension/gdextension_interface.gen.h", "core/disabled_classes.gen.h", cwd=source)
-    sdk = subprocess.check_output(["xcrun", "--sdk", "iphoneos", "--show-sdk-path"], text=True).strip()
     framework = CACHE / "ump/UserMessagingPlatform.xcframework/ios-arm64"
-    output = ROOT / "godot/ios/plugins/ad_privacy"
     with tempfile.TemporaryDirectory(prefix="mp-ios-privacy-") as build:
+        work = Path(build)
         for target in ("debug", "release"):
-            obj = Path(build) / f"ad_privacy.{target}.o"
             flags = engine_flags(source, scons, target)
-            run("xcrun", "--sdk", "iphoneos", "clang++", "-c", "-std=c++17", "-arch", "arm64",
-                "-isysroot", sdk, "-miphoneos-version-min=15.0", "-fobjc-arc", "-fmodules", "-fcxx-modules",
-                *flags,
-                "-I", source, "-I", source / "platform/ios", "-I", source / "platform/apple_embedded", "-F", framework, "-O2", ROOT / "platform/ios/ad_privacy/ad_privacy.mm", "-o", obj)
-            run("xcrun", "libtool", "-static", "-o", output / f"libmatch_ad_privacy.{target}.a", obj)
-    print("[ios-privacy] ATT/UMP bridge debug/release arm64 빌드 완료")
+            privacy = work / f"libmatch_ad_privacy.{target}.a"
+            compile_archive(source, "iphoneos", "arm64-apple-ios15.0", flags,
+                            ROOT / "platform/ios/ad_privacy/ad_privacy.mm", privacy, ("-F", framework))
+            shutil.copyfile(privacy, ROOT / "godot/ios/plugins/ad_privacy" / privacy.name)
+
+            bridge = ROOT / "platform/ios/firebase_analytics/firebase_analytics.mm"
+            device = work / f"analytics-device-{target}.a"
+            compile_archive(source, "iphoneos", "arm64-apple-ios15.0", flags, bridge, device)
+            slices = []
+            for arch in ("arm64", "x86_64"):
+                simulator_flags = engine_flags(source, scons, target, simulator=True, arch=arch)
+                archive = work / f"analytics-simulator-{arch}-{target}.a"
+                compile_archive(source, "iphonesimulator", f"{arch}-apple-ios15.0-simulator", simulator_flags, bridge, archive)
+                slices.append(archive)
+            simulator = work / f"analytics-simulator-{target}.a"
+            run("xcrun", "lipo", "-create", *slices, "-output", simulator)
+            package = work / f"libmatch_firebase_analytics.{target}.xcframework"
+            run("xcodebuild", "-create-xcframework", "-library", device, "-library", simulator, "-output", package)
+            output = ROOT / "godot/ios/plugins/firebase_analytics" / package.name
+            if output.exists():
+                shutil.rmtree(output)
+            shutil.move(package, output)
+    print("[ios-privacy] ATT/UMP 및 Firebase Analytics bridge debug/release 빌드 완료")
 
 
 if __name__ == "__main__":

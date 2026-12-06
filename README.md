@@ -32,7 +32,7 @@ godot/                    Godot 프로젝트 (project_dir)
   autoload/               Platform → Save → Locale → Ui → Audio (의존 순서)
   tests/                  코어 · 엔진 스모크 · 통합 플레이 · 화면 캡처
   export_templates/       커스텀 Web 템플릿 (tools/build_web_template.sh 산출물)
-  analytics.config.json   GA4 설정. 릴리스에서는 CI가 주입한다
+  analytics.config.json   웹·Android의 GA4 설정. 릴리스에서는 CI가 주입한다
 ait/apps-in-toss-web/     앱인토스 래퍼. Godot Web export를 감싸 .ait를 만든다
 scripts/                  Godot 실행과 export 게이트
 tools/                    검사기와 빌드 도구
@@ -86,10 +86,9 @@ App Store는 원본 Unity와 같은 Google AdMob을 씁니다. 화면 코드는 
 `godot/addons/admob/`에 바이너리까지 넣어 두었고, 광고를 요청하기 전에 UMP 동의를
 먼저 받습니다.
 
-계측은 Godot이 GA4 Measurement Protocol로 직접 보냅니다. 세 표면이 같은 코드로 같은
-이벤트를 보내야 지표를 비교할 수 있기 때문이고, 그래서 래퍼에는 Firebase SDK가
-없습니다. 이벤트 이름과 파라미터는 `godot/src/core/analytics_events.gd`가 계약으로
-가지며, 계약을 통과하지 못한 것은 나가지 않습니다.
+이벤트 이름과 파라미터는 `godot/src/core/analytics_events.gd`에서 관리합니다. iOS는
+Firebase Analytics Core로 기존 iOS 스트림에 전송합니다. 사용 통계는 설정에서 끌 수
+있습니다. 웹·Android는 기존 GA4 Measurement Protocol 어댑터를 사용합니다.
 
 ## 돌려 보기
 
@@ -125,7 +124,7 @@ godot --path godot res://tests/capture_screens.tscn -- --safe-area=0,140,0,90
 |---|---|---|
 | 규칙 | `godot/tests/core_test_runner.tscn` | 덱·라운드·배치·상태기계·기록 판정 |
 | 엔진 | `godot/tests/test_runner.tscn` | autoload, 폰트, 번역, 세이브 원자성 |
-| 조립 | `godot/tests/play_through.tscn` | 한 판을 실제로 눌러 끝내기, 뒤로가기 |
+| 조립 | `godot/tests/play_through.tscn` | 실제 시작 장면에서 좌표를 눌러 한 판, 재시도, 기록 복원 및 통계 끄기를 확인하고 `build/e2e/journey.json`에 기록 |
 | 그림 | `godot/tests/capture_screens.tscn` | 잘림, 한글 깨짐, 카드 구분 |
 
 **헤드리스 Godot은 `SCRIPT ERROR`를 찍고도 exit 0으로 끝납니다.** 종료 코드만 보고

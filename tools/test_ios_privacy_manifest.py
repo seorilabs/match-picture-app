@@ -62,6 +62,13 @@ class PrivacyManifestTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             self.check({**self.root, "NSPrivacyTracking": False})
 
+    def test_nontracking_vendor_can_declare_an_empty_domain_array(self):
+        manifest = {"NSPrivacyTracking": False, "NSPrivacyTrackingDomains": []}
+        privacy.validate_tracking_information(manifest, "FirebaseCore")
+        for value in [False, None, {}, ["example.org"]]:
+            with self.subTest(value=value), self.assertRaises(RuntimeError):
+                privacy.validate_tracking_information({**manifest, "NSPrivacyTrackingDomains": value}, "FirebaseCore")
+
     def test_domains_must_be_a_nonempty_string_array(self):
         for value in ["googleads.g.doubleclick.net", {}, [1], [True], [""]]:
             with self.subTest(value=value), self.assertRaises(RuntimeError):

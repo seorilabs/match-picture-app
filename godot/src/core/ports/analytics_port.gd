@@ -13,3 +13,11 @@ func log_event(name: String, params: Dictionary) -> void:
 ## 런타임 오류 보고. 지표와 같은 경로로 나가되 이름을 따로 둔다.
 func record_error(message: String, context: Dictionary) -> void:
 	pass
+
+
+func supports_collection_control() -> bool:
+	return false
+
+
+func set_collection_enabled(_enabled: bool) -> void:
+	pass

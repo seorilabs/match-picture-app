@@ -18,10 +18,11 @@ const OUT_DIR := "res://build/store"
 ## displayType 과 픽셀 크기. iPad 두 종류는 같은 크기를 쓰지만 App Store Connect 가
 ## 별도 set 으로 요구해서 둘 다 만든다.
 const DISPLAY_TYPES: Array[Dictionary] = [
+	{"type": "APP_IPHONE_63", "size": Vector2i(1206, 2622)},
+	{"type": "APP_IPAD_PRO_3GEN_129", "size": Vector2i(2064, 2752)},
 	{"type": "APP_IPHONE_65", "size": Vector2i(1242, 2688)},
 	{"type": "APP_IPHONE_55", "size": Vector2i(1242, 2208)},
 	{"type": "APP_IPAD_PRO_129", "size": Vector2i(2048, 2732)},
-	{"type": "APP_IPAD_PRO_3GEN_129", "size": Vector2i(2048, 2732)},
 ]
 
 ## 스토어에 올리는 순서. 첫 장이 목록에 뜨므로 게임 화면을 앞에 둔다.
@@ -38,6 +39,10 @@ var _failed := false
 
 func _ready() -> void:
 	Save.use_storage(MpMemoryStorage.new())
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT_DIR))
+	var ignore := FileAccess.open(OUT_DIR.path_join(".gdignore"), FileAccess.WRITE)
+	if ignore != null:
+		ignore.close()
 	for locale in LOCALES:
 		DirAccess.make_dir_recursive_absolute(
 			ProjectSettings.globalize_path("%s/%s" % [OUT_DIR, locale]))
@@ -86,11 +91,14 @@ func _capture(locale: String, display_type: String, size: Vector2i) -> void:
 
 	# 타이틀에서 바로 판으로 넘어간다. 스토어에서는 무엇을 하는 게임인지가 먼저다.
 	if scene.has_method("start_game_for_capture"):
+		var game_screen := scene.get("_game_screen") as MpGameScreen
+		game_screen._rng.seed = 1751
 		scene.call("start_game_for_capture")
 	for i in 12:
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	_save(viewport, locale, display_type, 0, "game")
+	_save_match_centers(scene, locale, display_type, viewport.size_2d_override)
 
 	if scene.has_method("show_overlay_for_capture"):
 		scene.call("show_overlay_for_capture", "tutorial")
@@ -109,6 +117,23 @@ func _capture(locale: String, display_type: String, size: Vector2i) -> void:
 		_save(viewport, locale, display_type, 2, "result")
 
 	viewport.queue_free()
+
+
+func _save_match_centers(scene: Node, locale: String, display_type: String, logical_size: Vector2i) -> void:
+	var screen := scene.get("_game_screen") as MpGameScreen
+	var game := screen.get("_game") as MpGameState
+	var points := []
+	for card: MpCardView in [screen.get("_opponent_card"), screen.get("_mine_card")]:
+		var symbol := card.find_symbol(game.current_round().hint)
+		var center := symbol.global_center() / Vector2(logical_size)
+		points.append([center.x, center.y])
+	var path := "%s/%s/%s-0-game.json" % [OUT_DIR, locale, display_type]
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		_failed = true
+		printerr("[store] 공통 그림 좌표를 쓰지 못했다: " + path)
+		return
+	file.store_string(JSON.stringify(points))
 
 
 func _save(

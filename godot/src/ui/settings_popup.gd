@@ -7,11 +7,13 @@ extends Control
 
 signal closed()
 signal privacy_pressed()
+signal analytics_pressed()
 
 const LANGUAGE_KEYS := {"auto": "LANG_AUTO", "ko": "LANG_KO", "en": "LANG_EN"}
 
 var _language_buttons: Dictionary = {}
 var _sound_button: Button
+var _analytics_button: Button
 var _privacy_button: Button
 var _privacy_error: Label
 
@@ -58,6 +60,12 @@ func _init() -> void:
 	_sound_button.add_theme_color_override("font_color", MpUiKit.TEXT_LIGHT)
 	_sound_button.pressed.connect(_on_sound_pressed)
 	column.add_child(_sound_button)
+
+	_analytics_button = MpUiKit.make_button("SETTINGS_ANALYTICS_ON", MpUiKit.PANEL_BORDER)
+	_analytics_button.add_theme_color_override("font_color", MpUiKit.TEXT_LIGHT)
+	_analytics_button.visible = false
+	_analytics_button.pressed.connect(func() -> void: analytics_pressed.emit())
+	column.add_child(_analytics_button)
 
 	_privacy_button = MpUiKit.make_button("SETTINGS_AD_PRIVACY", MpUiKit.PANEL_BORDER)
 	_privacy_button.add_theme_color_override("font_color", MpUiKit.TEXT_LIGHT)
@@ -114,6 +122,11 @@ func _on_sound_pressed() -> void:
 
 func _on_close() -> void:
 	dismiss()
+
+
+func configure_analytics(available: bool, enabled: bool) -> void:
+	_analytics_button.visible = available
+	_analytics_button.text = "SETTINGS_ANALYTICS_ON" if enabled else "SETTINGS_ANALYTICS_OFF"
 
 
 func configure_privacy_options(required: bool, busy: bool = false, opening: bool = false) -> void:

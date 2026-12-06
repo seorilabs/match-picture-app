@@ -1,0 +1,58 @@
+{
+  "status": "draft",
+  "appStoreId": "1528539634",
+  "bundleId": "com.github.magicsih.MatchSymbol",
+  "versionString": "1.1.9",
+  "appLanguages": ["en", "ko"],
+  "screenshots": {
+    "APP_IPHONE_63": {"width": 1206, "height": 2622},
+    "APP_IPAD_PRO_3GEN_129": {"width": 2064, "height": 2752}
+  },
+  "localizations": {
+    "en-US": {
+      "name": "Match Symbols",
+      "subtitle": "Find the matching symbol",
+      "description": "Two cards. Eight symbols on each. Find the one symbol that appears on both, then tap it on the lower card. Find ten matches to see your time and your pace across rounds. Play again and try to beat your best. The game is available in English and Korean.",
+      "keywords": "picture matching,card puzzle,speed,visual search,observation,time attack,focus",
+      "screenshotHeadline": "How fast can you find 10 matches?",
+      "supportUrl": "https://www.seorilabs.com/en/support/",
+      "privacyPolicyUrl": "https://www.seorilabs.com/en/apps/match-picture/privacy/"
+    },
+    "ko": {
+      "name": "같은 그림 찾아보기",
+      "subtitle": "두 카드에서 같은 그림 하나 찾기",
+      "description": "카드 두 장에 그림이 8개씩 있어요. 양쪽에 있는 그림 하나를 찾아 아래 카드에서 터치하세요. 열 번 맞히면 완료 시간과 구간별 기록을 볼 수 있어요. 다시 도전해 내 최고 기록을 줄여 보세요. 게임은 한국어와 영어를 지원합니다.",
+      "keywords": "같은그림찾기,카드퍼즐,순발력,관찰력,시각탐색,타임어택,시간기록",
+      "screenshotHeadline": "같은 그림 10개를 얼마나 빨리 찾을 수 있나요?",
+      "supportUrl": "https://www.seorilabs.com/support/",
+      "privacyPolicyUrl": "https://www.seorilabs.com/apps/match-picture/privacy/"
+    },
+    "th": {
+      "name": "Match Symbols",
+      "subtitle": "หารูปที่เหมือนกัน",
+      "description": "การ์ดสองใบมีรูปใบละ 8 รูป หารูปเดียวที่อยู่บนการ์ดทั้งสองใบ แล้วแตะรูปนั้นบนการ์ดใบล่าง หาให้ครบ 10 คู่เพื่อดูเวลาที่ใช้และเวลาของแต่ละรอบ ลองเล่นอีกครั้งเพื่อทำลายสถิติของตัวเอง เกมรองรับภาษาอังกฤษและภาษาเกาหลี",
+      "keywords": "จับคู่ภาพ,หารูปเหมือน,เกมการ์ด,ฝึกสายตา,จับเวลา,ฝึกสมาธิ",
+      "screenshotHeadline": "คุณจะหาภาพที่เหมือนกัน 10 คู่ได้เร็วแค่ไหน?",
+      "supportUrl": "https://www.seorilabs.com/en/support/",
+      "privacyPolicyUrl": "https://www.seorilabs.com/en/apps/match-picture/privacy/"
+    },
+    "id": {
+      "name": "Match Symbols",
+      "subtitle": "Cari simbol yang sama",
+      "description": "Ada delapan simbol pada setiap kartu. Temukan satu simbol yang ada di kedua kartu, lalu ketuk simbol itu pada kartu bawah. Temukan sepuluh pasangan untuk melihat waktu total dan waktu tiap ronde. Main lagi dan coba pecahkan rekor pribadimu. Game tersedia dalam bahasa Inggris dan Korea.",
+      "keywords": "cocok gambar,teka teki kartu,adu cepat,cari simbol,fokus,ketelitian",
+      "screenshotHeadline": "Seberapa cepat kamu bisa menemukan 10 pasangan gambar?",
+      "supportUrl": "https://www.seorilabs.com/en/support/",
+      "privacyPolicyUrl": "https://www.seorilabs.com/en/apps/match-picture/privacy/"
+    },
+    "ar-SA": {
+      "name": "Match Symbols",
+      "subtitle": "اعثر على الرمز المطابق",
+      "description": "على كل بطاقة ثمانية رموز. اعثر على الرمز المشترك بين البطاقتين، ثم اضغط عليه في البطاقة السفلية. طابق عشرة أزواج لتعرف وقتك الإجمالي ووقت كل جولة. العب مجددًا وحاول تحسين رقمك القياسي. اللعبة متاحة باللغتين الإنجليزية والكورية.",
+      "keywords": "مطابقة الصور,لغز بطاقات,سرعة,تركيز,تحدي الوقت,ملاحظة",
+      "screenshotHeadline": "ما مدى سرعتك في العثور على ١٠ أزواج متطابقة؟",
+      "supportUrl": "https://www.seorilabs.com/en/support/",
+      "privacyPolicyUrl": "https://www.seorilabs.com/en/apps/match-picture/privacy/"
+    }
+  }
+}
