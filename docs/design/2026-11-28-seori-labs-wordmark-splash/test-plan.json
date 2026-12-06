@@ -11,5 +11,8 @@
   "redesign": false,
   "foundationRerun": false,
   "floorOverrides": [],
-  "release": null
+  "release": {
+    "markets": ["app-store"],
+    "until": "test-track"
+  }
 }
