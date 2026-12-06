@@ -1,6 +1,6 @@
 # iOS 플레이 계측과 App Store 첫 화면
 
-- 설계 v1. 사람 검토 대기. 공개 기준은 v1.1.8, 빌드 1001008이다.
+- 설계 v1. 2026-12-06 사용자 응답 「설계대로 TestFlight까지 승인」으로 원본 `6cdeb963c0d8b8931c801661cf32a04dcdaf1886`과 함께 승인됐다. 공개 기준은 v1.1.8, 빌드 1001008이다.
 - 1.1.9는 App Store Connect의 빌드 미연결 초안이다. 실행 이슈는 [#81](https://github.com/seorilabs/match-picture-app/issues/81)과 [#43](https://github.com/seorilabs/match-picture-app/issues/43)을 연결한다. 공개 버전 기록 정정은 [#121](https://github.com/seorilabs/match-picture-app/pull/121)에서 처리한다.
 
 ## 사용자 흐름과 근거
