@@ -69,3 +69,4 @@ godot/android/
 
 # Godot export 산출물
 release-artifacts/
+.serena/
