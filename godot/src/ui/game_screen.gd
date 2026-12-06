@@ -34,6 +34,7 @@ var _slide_tween: Tween
 
 func _init(library: MpSymbolLibrary) -> void:
 	_library = library
+	_rng.randomize()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -92,7 +93,6 @@ func set_best_record(best_seconds: float, best_splits: Array[float]) -> void:
 
 func start_new_game() -> void:
 	_kill_slide()
-	_rng.randomize()
 	_game = MpGameState.new()
 	_game.round_started.connect(_on_round_started)
 	_game.judged.connect(_on_judged)

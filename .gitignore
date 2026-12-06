@@ -70,3 +70,6 @@ godot/android/
 # Godot export 산출물
 release-artifacts/
 .serena/
+
+# iOS analytics bridge build output
+/godot/ios/plugins/firebase_analytics/*.xcframework/

@@ -1,5 +1,9 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
+  "e2e": {
+    "workflow": ".github/workflows/godot-checks.yml",
+    "command": "npm run check:godot"
+  },
   "features": [
     {
       "id": "title",
@@ -52,7 +56,16 @@
         "godot/export_presets.cfg",
         "tools/*leaderboard*",
         ".github/workflows/deploy-app-store.yml",
-        "godot/autoload/platform.gd"
+        "godot/autoload/platform.gd",
+        "godot/src/platform/game_center_leaderboard.gd",
+        "godot/src/platform/google_play_leaderboard.gd"
+      ],
+      "platformPaths": [
+        "godot/src/platform/game_center_leaderboard.gd",
+        "godot/src/platform/google_play_leaderboard.gd",
+        "godot/addons/gamecenter/**",
+        "godot/addons/GodotPlayGameServices/**",
+        "godot/leaderboard.config.json"
       ]
     },
     {
@@ -72,7 +85,17 @@
         "tools/*admob*",
         "tools/*ios_privacy*",
         ".github/workflows/deploy-app-store.yml",
-        "godot/autoload/platform.gd"
+        "godot/autoload/platform.gd",
+        "godot/src/platform/admob_interstitial_ads.gd",
+        "godot/ios/plugins/ad_privacy/**",
+        "platform/ios/ad_privacy/**"
+      ],
+      "platformPaths": [
+        "godot/src/platform/admob_interstitial_ads.gd",
+        "godot/src/platform/ios_ad_privacy.gd",
+        "godot/addons/admob/**",
+        "godot/ios/plugins/ad_privacy/**",
+        "platform/ios/ad_privacy/**"
       ]
     },
     {
@@ -94,7 +117,21 @@
         "godot/src/core/analytics_events.gd",
         "godot/autoload/platform.gd",
         "godot/autoload/save.gd",
-        "godot/analytics.config.json"
+        "godot/analytics.config.json",
+        "godot/src/platform/ios_firebase_analytics.gd",
+        "godot/ios/plugins/firebase_analytics/**",
+        "platform/ios/firebase_analytics/**",
+        "tools/ios_firebase_analytics.py",
+        "godot/GoogleService-Info.plist"
+      ],
+      "platformPaths": [
+        "godot/src/platform/ios_firebase_analytics.gd",
+        "godot/ios/plugins/firebase_analytics/**",
+        "platform/ios/firebase_analytics/**",
+        "tools/ios_firebase_analytics.py",
+        "godot/GoogleService-Info.plist",
+        "godot/export_presets.cfg",
+        ".github/workflows/deploy-app-store.yml"
       ]
     }
   ]

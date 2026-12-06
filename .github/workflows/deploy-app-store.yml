@@ -49,8 +49,6 @@ on:
         required: false
       APP_STORE_CONNECT_PRIVATE_KEY_BASE64:
         required: false
-      GODOT_ANALYTICS_CONFIG_JSON_BASE64:
-        required: false
 
 permissions:
   contents: read
@@ -70,7 +68,6 @@ jobs:
       APP_STORE_CONNECT_API_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
       APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
       APP_STORE_CONNECT_PRIVATE_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY_BASE64 }}
-      GODOT_ANALYTICS_CONFIG_JSON_BASE64: ${{ secrets.GODOT_ANALYTICS_CONFIG_JSON_BASE64 }}
     with:
       release_tag: ${{ inputs.release_tag }}
       upload: ${{ inputs.upload == true || inputs.upload == 'true' }}

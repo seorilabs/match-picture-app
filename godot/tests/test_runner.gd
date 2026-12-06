@@ -33,6 +33,17 @@ class FakePlayGames:
 		authentication_checks += 1
 
 
+class FakeIosAnalytics extends RefCounted:
+	var events: Array[Dictionary] = []
+	var enabled := false
+
+	func set_collection_enabled(value: bool) -> void:
+		enabled = value
+
+	func log_event(event_name: String, params: String) -> void:
+		events.append({"name": event_name, "params": JSON.parse_string(params)})
+
+
 func _ready() -> void:
 	print("[smoke] 시작")
 
@@ -44,6 +55,7 @@ func _ready() -> void:
 	_check_storage()
 	_check_native_leaderboard_configuration()
 	_check_native_leaderboard_authentication()
+	_check_ios_analytics()
 	_check_adapter_wiring()
 
 	print("[smoke] 검사 %d건, 실패 %d건" % [_checks, _failures.size()])
@@ -105,6 +117,25 @@ func _check_adapter_wiring() -> void:
 	_check(install_at > ready_at, "_ready 가 어댑터를 주입한다")
 	_check(build_at > install_at, "어댑터 주입이 화면 조립보다 앞에 있다")
 	_check(open_event_at > install_at, "game_open 이 어댑터 주입 뒤에 나간다")
+
+
+func _check_ios_analytics() -> void:
+	var native := FakeIosAnalytics.new()
+	var analytics := MpIosFirebaseAnalytics.new(native)
+	analytics.log_event(MpAnalyticsEvents.GAME_OPEN, {})
+	_check_eq(native.events.size(), 0, "수집 값을 읽기 전에는 iOS 이벤트를 보내지 않는다")
+	analytics.set_collection_enabled(true)
+	analytics.log_event(MpAnalyticsEvents.GAME_OPEN, {"has_played": false, "extra": "discard"})
+	analytics.log_event("unknown_event", {})
+	_check(native.enabled and native.events == [{"name": "game_open", "params": {"has_played": false}}],
+		"계약을 통과한 이벤트와 필드만 iOS SDK에 전달한다")
+	analytics.set_collection_enabled(false)
+	analytics.log_event(MpAnalyticsEvents.LEVEL_START, {})
+	_check(not native.enabled and native.events.size() == 1, "수집을 끄면 다음 이벤트는 전달되지 않는다")
+	var missing_sdk := MpIosFirebaseAnalytics.new(RefCounted.new())
+	missing_sdk.set_collection_enabled(true)
+	missing_sdk.log_event(MpAnalyticsEvents.GAME_OPEN, {})
+	_check(not missing_sdk.supports_collection_control(), "SDK가 없을 때도 실행 흐름을 계속한다")
 
 
 ## 세이브는 tmp 에 전부 쓴 뒤 rename 하고 직전 내용을 .bak 한 세대만 남긴다.

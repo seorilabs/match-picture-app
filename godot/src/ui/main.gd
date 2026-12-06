@@ -5,6 +5,7 @@ extends Node
 ## 게임 규칙은 src/core/ 가, SDK 호출은 src/platform/ 이 가진다. 여기에 쌓지 않는다.
 
 const HAS_PLAYED_KEY := "has_played"
+const ANALYTICS_ENABLED_KEY := "analytics_enabled"
 
 ## 안전영역을 다시 읽는 주기(초).
 ##
@@ -35,6 +36,7 @@ func _ready() -> void:
 	# 어댑터를 가장 먼저 세운다. 세이브를 읽거나 화면을 만들면서 나가는 이벤트가
 	# 보낼 곳이 없어 조용히 사라지는 일을 막는다.
 	_install_adapters()
+	_analytics.set_collection_enabled(_analytics_enabled())
 
 	var loaded := _library.load_all()
 	if loaded < MpRules.SYMBOL_POOL_SIZE:
@@ -80,7 +82,9 @@ func _ready() -> void:
 ## 표면이 지원하지 않는 기능은 포트 기본 구현(no-op)이 그대로 맡는다.
 ## 화면 쪽은 is_available() 만 보고 버튼을 그릴지 정한다.
 func _install_adapters() -> void:
-	_analytics = MpGa4Analytics.new(self)
+	if _analytics != null:
+		return
+	_analytics = MpIosFirebaseAnalytics.new() if Platform.surface() == Platform.Surface.IOS else MpGa4Analytics.new(self)
 	if Platform.is_ait():
 		_ads = MpAitInterstitialAds.new()
 		_leaderboard = MpAitLeaderboard.new()
@@ -96,6 +100,14 @@ func _install_adapters() -> void:
 	# Google Play 와 App Store 빌드는 원본과 같이 AdMob 을 쓴다. 어댑터를 만드는 순간
 	# UMP 동의부터 시작하므로, SDK 가 없는 데스크톱·헤드리스에서는 꽂지 않는다.
 	_ads = MpAdMobInterstitialAds.new() if Platform.is_mobile() else MpInterstitialAdPort.new()
+
+
+func use_ports(analytics: MpAnalyticsPort, ads: MpInterstitialAdPort, leaderboard: MpLeaderboardPort, share: MpSharePort) -> void:
+	assert(not is_inside_tree())
+	_analytics = analytics
+	_ads = ads
+	_leaderboard = leaderboard
+	_share = share
 
 
 func _build_background() -> void:
@@ -155,6 +167,8 @@ func _build_overlays() -> void:
 
 	_settings = MpSettingsPopup.new()
 	_settings.privacy_pressed.connect(_on_privacy_pressed)
+	_settings.analytics_pressed.connect(_on_analytics_pressed)
+	_settings.configure_analytics(_analytics.supports_collection_control(), _analytics_enabled())
 	_ads.privacy_options_changed.connect(_refresh_privacy_options)
 	_ads.privacy_options_finished.connect(_settings.finish_privacy_options)
 	layer.add_child(_settings)
@@ -348,6 +362,17 @@ func _on_privacy_pressed() -> void:
 	if not _ads.show_privacy_options():
 		_refresh_privacy_options()
 		_settings.finish_privacy_options(false)
+
+
+func _analytics_enabled() -> bool:
+	return bool(Save.get_value(ANALYTICS_ENABLED_KEY, true))
+
+
+func _on_analytics_pressed() -> void:
+	var enabled := not _analytics_enabled()
+	if Save.set_value(ANALYTICS_ENABLED_KEY, enabled):
+		_analytics.set_collection_enabled(enabled)
+		_settings.configure_analytics(true, enabled)
 
 
 func _on_request_quit() -> void:
