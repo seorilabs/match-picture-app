@@ -5,7 +5,7 @@ extends Node
 ## 게임 규칙은 src/core/ 가, SDK 호출은 src/platform/ 이 가진다. 여기에 쌓지 않는다.
 
 const HAS_PLAYED_KEY := "has_played"
-const ANALYTICS_ENABLED_KEY := "analytics_enabled"
+const ANALYTICS_CONSENT_KEY := "analytics_consent"
 
 ## 안전영역을 다시 읽는 주기(초).
 ##
@@ -168,7 +168,9 @@ func _build_overlays() -> void:
 	_settings = MpSettingsPopup.new()
 	_settings.privacy_pressed.connect(_on_privacy_pressed)
 	_settings.analytics_pressed.connect(_on_analytics_pressed)
-	_settings.configure_analytics(_analytics.supports_collection_control(), _analytics_enabled())
+	var analytics_available := _analytics.supports_collection_control()
+	_settings.configure_analytics(analytics_available, _analytics_enabled())
+	_settings.show_privacy_policy_link(Platform.surface() == Platform.Surface.IOS or analytics_available)
 	_ads.privacy_options_changed.connect(_refresh_privacy_options)
 	_ads.privacy_options_finished.connect(_settings.finish_privacy_options)
 	layer.add_child(_settings)
@@ -365,12 +367,13 @@ func _on_privacy_pressed() -> void:
 
 
 func _analytics_enabled() -> bool:
-	return bool(Save.get_value(ANALYTICS_ENABLED_KEY, true))
+	var consent: Variant = Save.get_value(ANALYTICS_CONSENT_KEY, false)
+	return consent is bool and consent
 
 
 func _on_analytics_pressed() -> void:
 	var enabled := not _analytics_enabled()
-	if Save.set_value(ANALYTICS_ENABLED_KEY, enabled):
+	if Save.set_value(ANALYTICS_CONSENT_KEY, enabled):
 		_analytics.set_collection_enabled(enabled)
 		_settings.configure_analytics(true, enabled)
 

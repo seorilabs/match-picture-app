@@ -24,8 +24,10 @@ SETTINGS_SOUND,소리,SOUND
 SETTINGS_CLOSE,닫기,CLOSE
 SETTINGS_SOUND_ON,켜짐,ON
 SETTINGS_SOUND_OFF,꺼짐,OFF
-SETTINGS_ANALYTICS_ON,사용 통계 켜짐,Usage stats on
-SETTINGS_ANALYTICS_OFF,사용 통계 꺼짐,Usage stats off
+SETTINGS_ANALYTICS_ENABLE,사용 통계 켜기,Enable usage stats
+SETTINGS_ANALYTICS_DISABLE,사용 통계 끄기,Disable usage stats
+SETTINGS_ANALYTICS_PURPOSE,플레이 진행과 기록을 Firebase로 보내 게임 개선에 사용합니다.,Share gameplay stats with Firebase to improve the game.
+SETTINGS_PRIVACY_POLICY,개인정보 처리방침,Privacy policy
 LANG_AUTO,기기 설정,SYSTEM
 LANG_KO,한국어,한국어
 LANG_EN,English,English
