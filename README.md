@@ -162,7 +162,7 @@ main push/PR은 정적 게이트만 돕니다. 마켓 배포는 명시적 dispat
 |---|---|---|
 | 앱인토스 | `match-picture-app` | 주 배포 경로 |
 | Google Play | `com.github.magicsih.MatchPictureUnity` | 구 Unity 앱 승계 |
-| App Store | `com.github.magicsih.MatchSymbol` (앱 ID 1528539634) | 2020년 Unity 빌드 1.0.4가 공개 중 |
+| App Store | `com.github.magicsih.MatchSymbol` (앱 ID 1528539634) | Godot 1.1.8 (빌드 1001008)가 공개 중 |
 
 App Store 배포 경로는 이 저장소가 public이라 GitHub-hosted macOS 러너로 돕니다.
 Xcode Cloud 바인딩이 필요 없습니다. 다만 org secret은 visibility가 private이라 public
